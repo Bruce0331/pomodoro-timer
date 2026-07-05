@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Temp images for analysis
+current_image.png
+current_image_analysis.png
+ref_colors.png
+
+# Claude Code
+.claude/

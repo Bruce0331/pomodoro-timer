@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1A1614">
+  <title>🍅 番茄钟</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ── Header ── -->
+    <header class="header">
+      <h1 class="header__title">🍅 番茄钟</h1>
+      <button class="btn btn--icon" id="btn-settings" aria-label="设置">⚙</button>
+    </header>
+
+    <!-- ── Timer Section ── -->
+    <main>
+      <section class="timer" aria-label="计时器">
+        <div class="timer__progress">
+          <svg class="progress-ring" viewBox="0 0 240 240" width="240" height="240">
+            <circle class="progress-ring__bg" cx="120" cy="120" r="108"
+              fill="none" stroke="var(--ring-bg)" stroke-width="6" />
+            <circle class="progress-ring__arc" id="progress-arc" cx="120" cy="120" r="108"
+              fill="none" stroke="var(--color-idle)" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="678.58" stroke-dashoffset="678.58"
+              transform="rotate(-90 120 120)" />
+          </svg>
+          <div class="timer__time" id="time-display">25:00</div>
+        </div>
+        <p class="timer__phase" id="phase-label" style="color:var(--color-idle)">专注时间</p>
+        <p class="timer__state" id="state-label">准备就绪</p>
+      </section>
+
+      <!-- ── Pomodoro Tracker ── -->
+      <section class="tracker" aria-label="番茄追踪">
+        <p id="tracker-text">还没有完成番茄钟，开始第一个吧！</p>
+      </section>
+
+      <!-- ── Controls ── -->
+      <section class="controls" aria-label="控制按钮">
+        <button id="btn-start" class="btn btn--primary">▶ 开始</button>
+        <button id="btn-pause" class="btn btn--secondary" disabled>⏸ 暂停</button>
+        <button id="btn-reset" class="btn btn--secondary">↺ 重置</button>
+        <button id="btn-skip" class="btn btn--secondary">⏭ 跳过</button>
+      </section>
+
+      <!-- ── Tasks ── -->
+      <section class="tasks" aria-label="待办事项">
+        <div class="tasks__header">
+          <h2>📋 待办事项</h2>
+          <span id="task-count" class="tasks__count"></span>
+        </div>
+        <div class="tasks__input-row">
+          <input type="text" id="task-input" class="tasks__input" placeholder="添加新任务..." maxlength="200">
+          <button id="btn-add-task" class="btn btn--icon">＋</button>
+        </div>
+        <ul id="task-list" class="tasks__list" role="list"></ul>
+      </section>
+
+      <!-- ── Stats ── -->
+      <section class="stats" aria-label="统计">
+        <h2>📊 今日统计</h2>
+        <div class="stats__cards">
+          <div class="stat-card">
+            <span class="stat-card__icon">🍅</span>
+            <strong class="stat-card__value" id="stat-today-count">0</strong>
+            <small class="stat-card__label">完成番茄</small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__icon">⏱</span>
+            <strong class="stat-card__value" id="stat-today-time">0m</strong>
+            <small class="stat-card__label">专注时间</small>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__icon">📅</span>
+            <strong class="stat-card__value" id="stat-week-count">0</strong>
+            <small class="stat-card__label">本周</small>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── Footer ── -->
+    <footer class="footer">
+      <span id="progress-pct"></span>
+      <span>v2.0</span>
+    </footer>
+  </div>
+
+  <!-- ── Settings Modal ── -->
+  <div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modal__header">
+        <h2>⚙ 番茄钟设置</h2>
+        <button class="btn btn--icon" id="btn-close-settings" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal__body">
+        <!-- Duration sliders -->
+        <div class="setting-group">
+          <h3>⏱ 时长设置</h3>
+
+          <div class="slider-row">
+            <label class="slider-row__label">专注时长（分钟）</label>
+            <div class="slider-row__controls">
+              <input type="range" id="setting-work" class="slider" min="5" max="60" value="25">
+              <span class="slider-row__value" id="setting-work-val">25</span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label class="slider-row__label">短休息时长（分钟）</label>
+            <div class="slider-row__controls">
+              <input type="range" id="setting-break" class="slider" min="1" max="30" value="5">
+              <span class="slider-row__value" id="setting-break-val">5</span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label class="slider-row__label">长休息时长（分钟）</label>
+            <div class="slider-row__controls">
+              <input type="range" id="setting-long-break" class="slider" min="5" max="45" value="15">
+              <span class="slider-row__value" id="setting-long-break-val">15</span>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label class="slider-row__label">长休息间隔（番茄数）</label>
+            <div class="slider-row__controls">
+              <input type="range" id="setting-interval" class="slider" min="2" max="8" value="4">
+              <span class="slider-row__value" id="setting-interval-val">4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>🔧 选项</h3>
+
+          <label class="switch-row">
+            <span>自动开始休息</span>
+            <input type="checkbox" id="setting-auto-break" class="switch">
+            <span class="switch__knob"></span>
+          </label>
+
+          <label class="switch-row">
+            <span>自动开始专注</span>
+            <input type="checkbox" id="setting-auto-work" class="switch">
+            <span class="switch__knob"></span>
+          </label>
+
+          <label class="switch-row">
+            <span>提示音</span>
+            <input type="checkbox" id="setting-sound" class="switch" checked>
+            <span class="switch__knob"></span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <h3>🎨 主题</h3>
+          <div class="theme-selector" id="theme-selector" role="radiogroup" aria-label="主题选择">
+            <label class="theme-btn" data-theme-value="dark" tabindex="0">
+              <input type="radio" name="theme" value="dark" checked hidden>
+              <span>🌙 暗色</span>
+            </label>
+            <label class="theme-btn" data-theme-value="light" tabindex="0">
+              <input type="radio" name="theme" value="light" hidden>
+              <span>☀️ 亮色</span>
+            </label>
+            <label class="theme-btn" data-theme-value="system" tabindex="0">
+              <input type="radio" name="theme" value="system" hidden>
+              <span>💻 系统</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal__footer">
+        <button id="btn-save-settings" class="btn btn--primary">💾 保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
